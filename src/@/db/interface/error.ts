@@ -5,7 +5,7 @@ const parser = z
     message: z.unknown(),
   })
   .passthrough()
-  
+
 export type DbErr = z.infer<typeof parser>
 
 const from = <T>(error: T): DbErr => {

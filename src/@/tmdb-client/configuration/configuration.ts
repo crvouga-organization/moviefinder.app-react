@@ -18,7 +18,10 @@ export const parser = z.object({
 })
 export type TmdbConfiguration = z.infer<typeof parser>
 
-const toPosterImageSet = (configuration: TmdbConfiguration, posterPath: string | null): ImageSet => {
+const toPosterImageSet = (
+  configuration: TmdbConfiguration,
+  posterPath: string | null
+): ImageSet => {
   if (!posterPath) return ImageSet.empty()
 
   const posterSizes = configuration.images?.poster_sizes ?? []
@@ -41,8 +44,10 @@ const toBackdropImageSet = (
   return imageSet
 }
 
-
-const toProfileImageSet = (configuration: TmdbConfiguration, profilePath: string | null): ImageSet => {
+const toProfileImageSet = (
+  configuration: TmdbConfiguration,
+  profilePath: string | null
+): ImageSet => {
   if (!profilePath) return ImageSet.empty()
 
   const profileSizes = configuration.images?.profile_sizes ?? []
