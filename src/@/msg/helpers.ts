@@ -1,7 +1,4 @@
-export function safeAssign<T extends object>(
-  target: T,
-  ...args: Array<Partial<NoInfer<T>>>
-) {
+export function safeAssign<T extends object>(target: T, ...args: Array<Partial<NoInfer<T>>>) {
   Object.assign(target, ...args)
 }
 
@@ -23,18 +20,14 @@ export type CastAny<T, CastTo> = IsAny<T, CastTo, T>
  *
  * @internal
  */
-export type IsUnknown<T, True, False = never> = unknown extends T
-  ? IsAny<T, False, True>
-  : False
+export type IsUnknown<T, True, False = never> = unknown extends T ? IsAny<T, False, True> : False
 
 export type FallbackIfUnknown<T, Fallback> = IsUnknown<T, Fallback, T>
 
 /**
  * @internal
  */
-export type IfMaybeUndefined<P, True, False> = [undefined] extends [P]
-  ? True
-  : False
+export type IfMaybeUndefined<P, True, False> = [undefined] extends [P] ? True : False
 
 /**
  * @internal
@@ -58,11 +51,7 @@ export type IsEmptyObj<T, True, False = never> = T extends any
  *
  * @internal
  */
-export type AtLeastTS35<True, False> = [True, False][IsUnknown<
-  ReturnType<<T>() => T>,
-  0,
-  1
->]
+export type AtLeastTS35<True, False> = [True, False][IsUnknown<ReturnType<<T>() => T>, 0, 1>]
 
 /**
  * @internal
@@ -75,16 +64,16 @@ export type IsUnknownOrNonInferrable<T, True, False> = AtLeastTS35<
 /**
  * Convert a Union type `(A|B)` to an intersection type `(A&B)`
  */
-export type UnionToIntersection<U> = (
-  U extends any ? (k: U) => void : never
-) extends (k: infer I) => void
+export type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
+  k: infer I
+) => void
   ? I
   : never
 
 // Appears to have a convenient side effect of ignoring `never` even if that's not what you specified
 export type ExcludeFromTuple<T, E, Acc extends unknown[] = []> = T extends [
   infer Head,
-  ...infer Tail
+  ...infer Tail,
 ]
   ? ExcludeFromTuple<Tail, E, [...Acc, ...([Head] extends [E] ? [] : [Head])]>
   : Acc
@@ -102,11 +91,9 @@ export type NonUndefined<T> = T extends undefined ? never : T
 
 export type Omit<T, K extends keyof any> = Pick<T, Exclude<keyof T, K>>
 
-export type WithRequiredProp<T, K extends keyof T> = Omit<T, K> &
-  Required<Pick<T, K>>
+export type WithRequiredProp<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>
 
-export type WithOptionalProp<T, K extends keyof T> = Omit<T, K> &
-  Partial<Pick<T, K>>
+export type WithOptionalProp<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 
 export interface TypeGuard<T> {
   (value: any): value is T
@@ -116,9 +103,7 @@ export interface HasMatchFunction<T> {
   match: TypeGuard<T>
 }
 
-export const hasMatchFunction = <T>(
-  v: Matcher<T>
-): v is HasMatchFunction<T> => {
+export const hasMatchFunction = <T>(v: Matcher<T>): v is HasMatchFunction<T> => {
   return v && typeof (v as HasMatchFunction<T>).match === 'function'
 }
 
@@ -126,17 +111,11 @@ export const hasMatchFunction = <T>(
 export type Matcher<T> = HasMatchFunction<T> | TypeGuard<T>
 
 /** @public */
-export type ActionFromMatcher<M extends Matcher<any>> = M extends Matcher<
-  infer T
->
-  ? T
-  : never
+export type ActionFromMatcher<M extends Matcher<any>> = M extends Matcher<infer T> ? T : never
 
 export type Id<T> = { [K in keyof T]: T[K] } & {}
 
-export type Tail<T extends any[]> = T extends [any, ...infer Tail]
-  ? Tail
-  : never
+export type Tail<T extends any[]> = T extends [any, ...infer Tail] ? Tail : never
 
 export type UnknownIfNonSpecific<T> = {} extends T ? unknown : T
 

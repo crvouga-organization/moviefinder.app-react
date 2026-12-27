@@ -7,7 +7,7 @@ export const parser = <TEntity>(entity: z.ZodType<TEntity>) => {
     z.object({
       entities: z.array(entity),
     }),
-    DbErr.parser,
+    DbErr.parser
   )
 }
 

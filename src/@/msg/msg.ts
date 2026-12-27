@@ -1,9 +1,4 @@
-import type {
-  IfMaybeUndefined,
-  IfVoid,
-  IsAny,
-  IsUnknownOrNonInferrable,
-} from './helpers'
+import type { IfMaybeUndefined, IfVoid, IsAny, IsUnknownOrNonInferrable } from './helpers'
 import { hasMatchFunction } from './helpers'
 
 /**
@@ -17,12 +12,7 @@ import { hasMatchFunction } from './helpers'
  *
  * @public
  */
-export type PayloadMsg<
-  P = void,
-  T extends string = string,
-  M = never,
-  E = never
-> = {
+export type PayloadMsg<P = void, T extends string = string, M = never, E = never> = {
   payload: P
   type: T
 } & ([M] extends [never]
@@ -56,24 +46,25 @@ export type PrepareMsg<P> =
  */
 export type _MsgCreatorWithPreparedPayload<
   PA extends PrepareMsg<any> | void,
-  T extends string = string
-> = PA extends PrepareMsg<infer P>
-  ? MsgCreatorWithPreparedPayload<
-      Parameters<PA>,
-      P,
-      T,
-      ReturnType<PA> extends {
-        error: infer E
-      }
-        ? E
-        : never,
-      ReturnType<PA> extends {
-        meta: infer M
-      }
-        ? M
-        : never
-    >
-  : void
+  T extends string = string,
+> =
+  PA extends PrepareMsg<infer P>
+    ? MsgCreatorWithPreparedPayload<
+        Parameters<PA>,
+        P,
+        T,
+        ReturnType<PA> extends {
+          error: infer E
+        }
+          ? E
+          : never,
+        ReturnType<PA> extends {
+          meta: infer M
+        }
+          ? M
+          : never
+      >
+    : void
 
 /**
  * Basic type for all action creators.
@@ -103,7 +94,7 @@ export interface MsgCreatorWithPreparedPayload<
   P,
   T extends string = string,
   E = never,
-  M = never
+  M = never,
 > extends BaseMsgCreator<P, T, M, E> {
   /**
    * Calling this {@link redux#MsgCreator} with `Args` will return
@@ -153,8 +144,7 @@ export interface MsgCreatorWithoutPayload<T extends string = string>
  *
  * @public
  */
-export interface MsgCreatorWithPayload<P, T extends string = string>
-  extends BaseMsgCreator<P, T> {
+export interface MsgCreatorWithPayload<P, T extends string = string> extends BaseMsgCreator<P, T> {
   /**
    * Calling this {@link redux#MsgCreator} with an argument will
    * return a {@link PayloadMsg} of type `T` with a payload of `P`
@@ -191,7 +181,7 @@ export interface MsgCreatorWithNonInferrablePayload<T extends string = string>
 export type PayloadMsgCreator<
   P = void,
   T extends string = string,
-  PA extends PrepareMsg<P> | void = void
+  PA extends PrepareMsg<P> | void = void,
 > = IfPrepareMsgMethodProvided<
   PA,
   _MsgCreatorWithPreparedPayload<PA, T>,
@@ -230,9 +220,7 @@ export type PayloadMsgCreator<
  *
  * @public
  */
-export function createMsg<P = void, T extends string = string>(
-  type: T
-): PayloadMsgCreator<P, T>
+export function createMsg<P = void, T extends string = string>(type: T): PayloadMsgCreator<P, T>
 
 /**
  * A utility function to create an action creator for the given action type
@@ -246,10 +234,10 @@ export function createMsg<P = void, T extends string = string>(
  *
  * @public
  */
-export function createMsg<
-  PA extends PrepareMsg<any>,
-  T extends string = string
->(type: T, prepareMsg: PA): PayloadMsgCreator<ReturnType<PA>['payload'], T, PA>
+export function createMsg<PA extends PrepareMsg<any>, T extends string = string>(
+  type: T,
+  prepareMsg: PA
+): PayloadMsgCreator<ReturnType<PA>['payload'], T, PA>
 
 export function createMsg(type: string, prepareMsg?: Function): any {
   function actionCreator(...args: any[]) {
@@ -308,11 +296,7 @@ export function isFSA(action: unknown): action is {
 export type Msg = { type: string }
 
 export function isMsg(action: unknown): action is { type: string } {
-  return (
-    typeof action === 'object' &&
-    action !== null &&
-    typeof (action as any).type === 'string'
-  )
+  return typeof action === 'object' && action !== null && typeof (action as any).type === 'string'
 }
 
 function isValidKey(key: string) {
@@ -321,11 +305,11 @@ function isValidKey(key: string) {
 
 // helper types for more readable typings
 
-type IfPrepareMsgMethodProvided<
-  PA extends PrepareMsg<any> | void,
-  True,
-  False
-> = PA extends (...args: any[]) => any ? True : False
+type IfPrepareMsgMethodProvided<PA extends PrepareMsg<any> | void, True, False> = PA extends (
+  ...args: any[]
+) => any
+  ? True
+  : False
 
 /**
  * Enhances the createMsg function to include a namespace prefix to the action type.
@@ -334,11 +318,10 @@ type IfPrepareMsgMethodProvided<
  * @returns A function that creates namespaced messages.
  */
 export function createNamespace(namespace: string) {
-  return function <
-    P = void,
-    T extends string = string,
-    PA extends PrepareMsg<P> | void = void
-  >(type: T, prepareMsg?: PA): PayloadMsgCreator<P, `${string}/${T}`, PA> {
+  return function <P = void, T extends string = string, PA extends PrepareMsg<P> | void = void>(
+    type: T,
+    prepareMsg?: PA
+  ): PayloadMsgCreator<P, `${string}/${T}`, PA> {
     // @ts-ignore
     return createMsg(`${namespace}/${type}`, prepareMsg) as PayloadMsgCreator<
       P,
